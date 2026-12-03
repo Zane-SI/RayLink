@@ -39,26 +39,43 @@ test("an explicitly added AI domain reaches residential egress while adjacent or
 
 test("broad custom AI rules cannot move shared provider sites into residential but retain dedicated built-in AI exceptions", () => {
   const config = buildSingBoxConfig(snapshot([
-    ...["google.com", "googleapis.com", "gstatic.com", "youtube.com", "youtube-nocookie.com", "x.com", "instagram.com", "githubusercontent.com", "microsoft.com", "microsoftonline.com", "cloudflare.com", "workos.com", "co.uk"].map((value, index) =>
+    ...["google.com", "google.dev", "googleapis.com", "gstatic.com", "youtube.com", "youtube-nocookie.com", "x.com", "instagram.com", "githubusercontent.com", "microsoft.com", "microsoftonline.com", "cloudflare.com", "workos.com", "co.uk"].map((value, index) =>
       ({ id: `broad-${index}`, match: "domain_suffix", value, action: "ai" })),
     { id: "shared-exact", match: "domain", value: "workos.imgix.net", action: "ai" }
   ]));
   assert.equal(destination(config, "www.google.com"), "direct", "ordinary Google must not use the AI residential upstream");
   assert.equal(destination(config, "www.google.com", "udp"), "direct", "ordinary Google UDP must retain the server egress");
-  for (const domain of ["accounts.google.com", "maps.googleapis.com", "fonts.gstatic.com", "www.youtube.com", "www.youtube-nocookie.com", "youtubei.googleapis.com", "x.com", "instagram.com", "raw.githubusercontent.com", "login.microsoftonline.com", "www.microsoft.com", "challenges.cloudflare.com", "cdn.workos.com", "workos.imgix.net", "www.google.co.uk"]) {
+  for (const domain of [
+    "accounts.google.com", "maps.googleapis.com", "www.googleapis.com", "storage.googleapis.com", "play.googleapis.com",
+    "clients6.google.com", "other.clients6.google.com", "google.dev", "developers.google.dev", "fonts.gstatic.com",
+    "www.youtube.com", "www.youtube-nocookie.com", "youtubei.googleapis.com", "x.com", "instagram.com",
+    "raw.githubusercontent.com", "login.microsoftonline.com", "www.microsoft.com", "challenges.cloudflare.com",
+    "cdn.workos.com", "workos.imgix.net", "www.google.co.uk"
+  ]) {
     assert.equal(destination(config, domain), "direct", domain);
     assert.equal(destination(config, domain, "udp"), "direct", domain);
   }
-  for (const domain of ["gemini.google.com", "aistudio.google.com", "generativelanguage.googleapis.com", "copilot.microsoft.com", "copilot-proxy.githubusercontent.com"]) {
+  for (const domain of [
+    "gemini.google.com", "aistudio.google.com", "alkalimakersuite-pa.clients6.google.com",
+    "generativelanguage.googleapis.com", "daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com",
+    "aicode.googleapis.com", "businessaicode.googleapis.com", "agentaicode.googleapis.com",
+    "cloudaicompanion.googleapis.com", "jetski-webchannel.googleapis.com", "aiplatform.googleapis.com",
+    "ai.google.dev", "antigravity.google", "www.antigravity.google",
+    "copilot.microsoft.com", "copilot-proxy.githubusercontent.com"
+  ]) {
     assert.equal(destination(config, domain), "ai-residential", domain);
+    assert.equal(destination(config, domain, "udp"), "reject", domain);
   }
   assert.equal(destination(config, "api.aistudio.google.com"), "direct", "an exact built-in carve-out must not promote its subdomains");
+  assert.equal(destination(config, "child.daily-cloudcode-pa.googleapis.com"), "direct", "an exact Google AI API carve-out must not promote its subdomains");
+  assert.equal(destination(config, "child.ai.google.dev"), "direct", "an exact google.dev AI carve-out must not promote its subdomains");
   assert.equal(destination(config, "api.new-assistant.co.uk"), "ai-residential", "unrelated dedicated domain rules remain usable");
 });
 
 test("domain explanations expose the effective custom rule and shared guard without claiming IP-only routing", () => {
   const policy = snapshot([
     { id: "shared", match: "domain_suffix", value: "google.com", action: "ai", priority: 30 },
+    { id: "shared-dev", match: "domain_suffix", value: "google.dev", action: "ai", priority: 31 },
     { id: "assistant", match: "domain", value: "assistant.example", action: "ai", priority: 20 },
     { id: "ordinary", match: "domain", value: "claude.ai", action: "proxy", priority: 10 },
     { id: "ip-ai", match: "ip", value: "192.0.2.1", action: "ai", priority: 0 }
@@ -74,6 +91,11 @@ test("domain explanations expose the effective custom rule and shared guard with
   assert.equal(shared.source, "shared");
   assert.equal(shared.ruleId, "shared");
   assert.ok(shared.reason);
+  const sharedDev = aiDomains.describeResidentialUpstreamDomain("developers.google.dev", policy);
+  assert.equal(sharedDev.eligible, false);
+  assert.equal(sharedDev.source, "shared");
+  assert.equal(sharedDev.ruleId, "shared-dev");
+  assert.equal(aiDomains.describeResidentialUpstreamDomain("ai.google.dev", policy).eligible, true);
   assert.equal(aiDomains.describeResidentialUpstreamDomain("gemini.google.com", policy).eligible, true);
   assert.equal(aiDomains.describeResidentialUpstreamDomain("api.openai.com", policy).source, "builtin");
   for (const domain of ["192.0.2.1", "unknown.example", "https://claude.ai", "a..claude.ai"]) {
@@ -90,12 +112,13 @@ test("the readable catalog preserves disabled and non-AI exceptions without expo
     { id: "ip", match: "ip", value: "192.0.2.1", action: "ai" }
   ]).routingPolicy, password: "unrelated-sensitive-field" };
   const view = aiDomains.aiDomainRulesView(policy);
-  assert.equal(view.version, "2026-10-18.2");
+  assert.equal(view.version, "2026-12-03.1");
   assert.deepEqual(view.regionalDomains, []);
   assert.ok(view.domainSuffixes.includes("claude.ai"));
   assert.ok(view.domainNames.includes("aistudio.google.com"));
   assert.ok(view.sharedDomains.includes("cdn.workos.com"));
   assert.ok(view.protectedDomains.includes("google.com"));
+  assert.ok(view.protectedDomains.includes("google.dev"));
   assert.deepEqual(view.customRules.map(rule => [rule.id, rule.action, rule.enabled]), [["disabled", "ai", false], ["exclude", "proxy", true]]);
   assert.doesNotMatch(JSON.stringify(view), /unrelated-sensitive-field/);
 });

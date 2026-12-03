@@ -1,6 +1,6 @@
 # AI service routing coverage
 
-Verified against the primary sources below on 2026-10-04. This is a maintained list of supported AI service domains, not an exhaustive list of every AI website or a guarantee that a provider accepts an account, location, or exit IP.
+Verified against the primary sources below on 2026-10-04; Antigravity, Gemini Code Assist, AI Studio backend, and global Vertex AI entries were updated and reproduced on 2026-12-03. This is a maintained list of supported AI service domains, not an exhaustive list of every AI website or a guarantee that a provider accepts an account, location, or exit IP.
 
 In smart mode, these domains use the selected **AI 网站代理** exit and its remote DNS policy. The same domain catalogue feeds routing diagnostics and the sing-box, Mihomo, and Egern subscription generators. Explicit administrator rules retain their priority. Direct and global-proxy modes retain their documented behaviour, and local infrastructure remains protected.
 
@@ -12,7 +12,8 @@ Suffix entries include the listed domain and its subdomains. Exact entries match
 | --- | --- | --- | --- |
 | ChatGPT / OpenAI | `openai.com`, `chatgpt.com`, `oaistatic.com`, `oaiusercontent.com`, `oaistatsig.com` | Shared login and challenge dependencies are listed below | [OpenAI network recommendations](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) |
 | Claude / Anthropic | `anthropic.com`, `claude.ai`, `claude.com`, `claudeusercontent.com` | Shared challenge dependency below | [Claude network requirements](https://code.claude.com/docs/en/network-config) |
-| Gemini / Google AI Studio | `gemini.google.com`, `generativelanguage.googleapis.com` | `aistudio.google.com` | [Gemini API getting started](https://ai.google.dev/gemini-api/docs/get-started) |
+| Gemini / Google AI Studio | `gemini.google.com`, `generativelanguage.googleapis.com` | `aistudio.google.com`, `alkalimakersuite-pa.clients6.google.com`, `ai.google.dev` | [Gemini API getting started](https://ai.google.dev/gemini-api/docs/get-started) |
+| Antigravity / Gemini Code Assist / Vertex AI | `antigravity.google` | `cloudcode-pa.googleapis.com`, `daily-cloudcode-pa.googleapis.com`, `aicode.googleapis.com`, `businessaicode.googleapis.com`, `agentaicode.googleapis.com`, `cloudaicompanion.googleapis.com`, `jetski-webchannel.googleapis.com`, `aiplatform.googleapis.com` | [Gemini Code Assist overview](https://cloud.google.com/gemini/docs/codeassist/overview), [Vertex AI REST reference](https://cloud.google.com/vertex-ai/docs/reference/rest), plus reproduced 2026-12-03 Antigravity CLI network traces |
 | NotebookLM | — | `notebooklm.google.com` | [Google product URLs](https://support.google.com/legal-help-center/answer/16673757?hl=en) |
 | Microsoft Copilot | — | `copilot.microsoft.com`, `copilot.cloud.microsoft` | [Consumer entry point](https://support.microsoft.com/en-us/microsoft-365-copilot/troubleshoot-content-copilot-app), [Microsoft Copilot network requirements](https://learn.microsoft.com/en-us/microsoft-365/copilot/microsoft-copilot-requirements) |
 | GitHub Copilot | `githubcopilot.com` | `copilot-proxy.githubusercontent.com`, `origin-tracker.githubusercontent.com` | [GitHub Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) |
@@ -33,7 +34,7 @@ Existing exact dependencies are `cdn.openaimerge.com`, `cdn.workos.com`, `forwar
 
 This is a routing-consistency correction, not proof that a subdomain error caused a website failure. Cloudflare's [challenge troubleshooting guide](https://developers.cloudflare.com/cloudflare-challenges/troubleshooting/challenge-solve-issues/) explains that some challenge subdomain DNS probes deliberately fail and are non-blocking. A challenge response or a failed subdomain request alone cannot establish the failure's cause. The same-IP case also does not prove an exit-IP mismatch, and this correction does not demonstrate that a headless browser can complete a challenge.
 
-The new Google, Microsoft, and GitHub shared-platform hosts are also exact matches. RayLink does not move all of `google.com`, `googleapis.com`, `microsoft.com`, `cloud.microsoft`, `githubusercontent.com`, `workos.com`, or `cloudflare.com` to the AI exit. Examples that retain normal routing include `mail.google.com`, `maps.googleapis.com`, `www.microsoft.com`, `outlook.cloud.microsoft`, and unrelated GitHub content. Child hostnames of an exact entry do not inherit its AI rule.
+The new Google, Microsoft, and GitHub shared-platform hosts are also exact matches. RayLink does not move all of `google.com`, `google.dev`, `googleapis.com`, `microsoft.com`, `cloud.microsoft`, `githubusercontent.com`, `workos.com`, or `cloudflare.com` to the AI exit. Examples that retain normal routing include `mail.google.com`, `developers.google.dev`, `maps.googleapis.com`, `www.microsoft.com`, `outlook.cloud.microsoft`, and unrelated GitHub content. Child hostnames of an exact entry do not inherit its AI rule.
 
 Shared sign-in endpoints such as `accounts.google.com`, `login.live.com`, and `login.microsoftonline.com` can serve AI and unrelated applications. They are not automatically moved to the AI exit. Microsoft documents these shared login dependencies in its [Copilot endpoint guidance](https://learn.microsoft.com/en-us/microsoft-365/copilot/add-copilot-endpoints-allowlist). Enterprise SSO and other identity-provider hosts are organization-specific. If a captured failing login flow shows that one needs the AI exit, an administrator can add an explicit hostname rule and validate that flow. Avoid claiming complete sign-in coverage from the AI entry-point catalogue alone.
 
@@ -77,3 +78,9 @@ Report transport failures separately from HTTP authentication, rate limiting, re
 既有 `CHINA_FALLBACK_DOMAIN_SUFFIXES`（包括 `.cn`）现在同步编译到各完整订阅的 DNS 和路由：自定义、AI、明确境外规则先执行，随后国内兜底和完整国内规则集，再判断解析 IP。以前 `qianshouapp.cn` 等未收录域名在控制台显示国内，订阅却先经海外 DNS；原生内核测试已复现该差异。新配置中的国内兜底使用国内 DNS/直连，不修改原始签名规则集，不将未知 `.com` 或共享 CDN 全部直连。
 
 确认牵手服务关联域名的公开来源：[官网](https://www.qianshouapp.cn/)和[官方隐私政策](https://h5.qianshouapp.cn/privacy.html)。测试中的目标域名来自公开网站，未访问牵手账号、消息或私人数据。App 的实际 Wi-Fi 体验还需在刷新完整订阅后验证。
+
+## Antigravity / Google AI 地区限制修复（2026-12-03）
+
+2026-12-03 复现：当服务端未启用受支持的 AI 住宅出口，或客户端/服务端规则未覆盖 Antigravity 与 Gemini Code Assist 专用端点时，`daily-cloudcode-pa.googleapis.com` 与 `aicode.googleapis.com` 会落入通用 `googleapis.com` 规则并经由被 Google 识别为 `CN` 的默认服务器出口访问，触发 `400 FAILED_PRECONDITION (User location is not supported for the API use.)` 与 `403 PERMISSION_DENIED (Detected location: CN.)`。
+
+规则版本更新为 `2026-12-03.1`：新增专用域名后缀 `antigravity.google` 及精确 API 域名 `alkalimakersuite-pa.clients6.google.com`、`ai.google.dev`、`cloudcode-pa.googleapis.com`、`daily-cloudcode-pa.googleapis.com`、`aicode.googleapis.com`、`businessaicode.googleapis.com`、`agentaicode.googleapis.com`、`cloudaicompanion.googleapis.com`、`jetski-webchannel.googleapis.com`、`aiplatform.googleapis.com`。所有 `*.googleapis.com`、`*.clients6.google.com` 与 `google.dev` 条目均为精确域名匹配，并将 `google.dev` 加入共享域名保护，不扩大到 `www.google.com`、`developers.google.dev`、`www.googleapis.com`、`storage.googleapis.com`、`play.googleapis.com`、`maps.googleapis.com`、`youtubei.googleapis.com` 或其他共享 Google 服务。`aiplatform.googleapis.com` 仅覆盖全局 Vertex AI 端点；区域端点（如 `<location>-aiplatform.googleapis.com`）未列入内置精确覆盖，如有需要可在自定义规则中按具体域名添加。

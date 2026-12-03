@@ -37,7 +37,12 @@ test("AI authentication and streaming dependencies follow AI while adjacent shar
 
 test("AI workspaces and developer services share the AI exit without capturing adjacent shared hosts", () => {
   for (const domain of [
-    "aistudio.google.com", "notebooklm.google.com", "copilot.microsoft.com",
+    "aistudio.google.com", "alkalimakersuite-pa.clients6.google.com", "notebooklm.google.com",
+    "ai.google.dev", "antigravity.google", "www.antigravity.google",
+    "daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com",
+    "aicode.googleapis.com", "businessaicode.googleapis.com", "agentaicode.googleapis.com",
+    "cloudaicompanion.googleapis.com", "jetski-webchannel.googleapis.com", "aiplatform.googleapis.com",
+    "copilot.microsoft.com",
     "copilot.cloud.microsoft", "api.githubcopilot.com", "api.individual.githubcopilot.com",
     "copilot-proxy.githubusercontent.com", "origin-tracker.githubusercontent.com",
     "openrouter.ai", "api.mistral.ai", "chat.mistral.ai", "api.cohere.com"
@@ -47,7 +52,10 @@ test("AI workspaces and developer services share the AI exit without capturing a
     }, domain);
   }
   for (const domain of [
-    "mail.google.com", "accounts.google.com", "maps.googleapis.com", "www.microsoft.com",
+    "mail.google.com", "accounts.google.com", "maps.googleapis.com", "www.googleapis.com",
+    "storage.googleapis.com", "play.googleapis.com", "clients6.google.com", "other.clients6.google.com",
+    "developers.google.dev", "child.daily-cloudcode-pa.googleapis.com", "daily-cloudcode-pa.googleapis.com.example",
+    "notantigravity.google", "antigravity.google.example", "www.microsoft.com",
     "outlook.cloud.microsoft", "login.live.com", "github.com", "other.githubusercontent.com",
     "child.copilot-proxy.githubusercontent.com", "child.aistudio.google.com",
     "aistudio.google.com.example", "api.githubcopilot.com.example", "notopenrouter.ai"
