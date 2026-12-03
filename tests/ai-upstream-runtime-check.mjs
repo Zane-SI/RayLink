@@ -24,15 +24,17 @@ const routingPolicy = { mode: "smart", rules: customDomains ? [
   { id: "assistant", match: "domain_suffix", value: "assistant.invalid", action: "ai", priority: 10 },
   { id: "disabled", match: "domain", value: "disabled.invalid", action: "ai", enabled: false },
   { id: "broad-google", match: "domain_suffix", value: "google.com", action: "ai" },
+  { id: "broad-google-dev", match: "domain_suffix", value: "google.dev", action: "ai" },
+  { id: "broad-googleapis", match: "domain_suffix", value: "googleapis.com", action: "ai" },
   { id: "broad-workos", match: "domain_suffix", value: "workos.com", action: "ai" },
   { id: "ip-only", match: "ip_cidr", value: "127.0.0.0/8", action: "ai", priority: 200 }
 ] : [] };
-const aiDomains = ["claude.ai", "api.openai.com", "gemini.google.com", ...(customDomains ? ["api.assistant.invalid"] : [])];
+const aiDomains = ["claude.ai", "api.openai.com", "gemini.google.com", "daily-cloudcode-pa.googleapis.com", "aicode.googleapis.com", "ai.google.dev", "antigravity.google", ...(customDomains ? ["api.assistant.invalid"] : [])];
 const directory = await mkdtemp(join(tmpdir(), "raylink-ai-upstream-"));
 const allSockets = new Set(), servers = new Set(), children = new Set(), udpSockets = new Set();
 const credential = { email: "egress-fixture@example.invalid", runtimeUuid: "3365c019-4b70-4dd5-9b3a-48d83a22f24d", runtimePassword: "native-fixture-password" };
 const regionalDomains = [];
-const ordinaryDomains = ["google.com", "www.google.com", "news.google.com", "accounts.google.com", "mail.google.com", "gmail.com", "youtube.com", "www.youtube.com", "ordinary.fixture.invalid", "challenges.cloudflare.com", "hagen.challenges.cloudflare.com", "cdn.workos.com", "forwarder.workos.com", "setup.workos.com", "images.workoscdn.com", "workos.imgix.net", ...(customDomains ? ["ordinary.assistant.invalid", "ordinary.claude.ai", "disabled.invalid", "www.instagram.com", "x.com"] : [])];
+const ordinaryDomains = ["google.com", "www.google.com", "news.google.com", "accounts.google.com", "mail.google.com", "gmail.com", "www.googleapis.com", "play.googleapis.com", "developers.google.dev", "youtube.com", "www.youtube.com", "ordinary.fixture.invalid", "challenges.cloudflare.com", "hagen.challenges.cloudflare.com", "cdn.workos.com", "forwarder.workos.com", "setup.workos.com", "images.workoscdn.com", "workos.imgix.net", ...(customDomains ? ["ordinary.assistant.invalid", "ordinary.claude.ai", "disabled.invalid", "www.instagram.com", "x.com"] : [])];
 async function listen(server) {
   servers.add(server);
   server.on("connection", socket => { allSockets.add(socket); socket.on("error", () => {}); socket.on("close", () => allSockets.delete(socket)); });

@@ -2,7 +2,7 @@ import { domainToASCII } from "node:url";
 import { isIP } from "node:net";
 import { AI_DOMAIN_NAMES, AI_DOMAIN_SUFFIXES, normalizeRoutingPolicy } from "./policy.js";
 
-export const AI_DOMAIN_RULES_VERSION = "2026-10-18.2";
+export const AI_DOMAIN_RULES_VERSION = "2026-12-03.1";
 
 // Client routing also covers shared login/challenge dependencies. Residential
 // egress is narrower: those shared providers serve ordinary websites as well,
@@ -22,7 +22,7 @@ const youtubeEmbedSuffix = "youtube-nocookie.com";
 const matchesSuffix = (domain, suffix) => domain === suffix || domain.endsWith(`.${suffix}`);
 const protectedDomains = Object.freeze([
   "google.com", "google.co.uk", "google.co.jp", "google.com.hk", "google.com.tw", "google.com.sg", "google.com.au", "google.de", "google.fr", "google.ca",
-  "googleapis.com", "gstatic.com", "googleusercontent.com", "gmail.com", "youtube.com", "youtu.be", "googlevideo.com", "ytimg.com",
+  "google.dev", "googleapis.com", "gstatic.com", "googleusercontent.com", "gmail.com", "youtube.com", "youtu.be", "googlevideo.com", "ytimg.com",
   "x.com", "twitter.com", "t.co", "twimg.com", "instagram.com", "cdninstagram.com", "facebook.com", "fbcdn.net",
   "microsoft.com", "microsoftonline.com", "microsoftonline-p.com", "microsoftonline-p.net", "live.com", "windows.net", "cloud.microsoft",
   "github.com", "githubusercontent.com", "githubassets.com",

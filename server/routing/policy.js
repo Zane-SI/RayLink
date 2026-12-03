@@ -37,7 +37,8 @@ export const AI_DOMAIN_SUFFIXES = Object.freeze([
   // Turnstile verification uses hosts within this dedicated challenge subtree.
   "challenges.cloudflare.com",
   "gemini.google.com",
-  "generativelanguage.googleapis.com"
+  "generativelanguage.googleapis.com",
+  "antigravity.google"
 ]);
 
 // Login, challenge and asset dependencies must follow the selected AI exit too.
@@ -53,7 +54,17 @@ export const AI_DOMAIN_NAMES = Object.freeze([
   "images.workoscdn.com",
   "workos.imgix.net",
   "aistudio.google.com",
+  "alkalimakersuite-pa.clients6.google.com",
   "notebooklm.google.com",
+  "ai.google.dev",
+  "cloudcode-pa.googleapis.com",
+  "daily-cloudcode-pa.googleapis.com",
+  "aicode.googleapis.com",
+  "businessaicode.googleapis.com",
+  "agentaicode.googleapis.com",
+  "cloudaicompanion.googleapis.com",
+  "jetski-webchannel.googleapis.com",
+  "aiplatform.googleapis.com",
   "copilot.microsoft.com",
   "copilot.cloud.microsoft",
   "copilot-proxy.githubusercontent.com",

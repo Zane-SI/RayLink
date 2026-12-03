@@ -12,10 +12,16 @@ const cases = [
   ["controlplane.tailscale.com", "tailscale", "direct", "dns-domestic"],
   ["www.google.com", "google", "raylink-auto", "dns-remote"],
   ["drive.googleusercontent.com", "google", "raylink-auto", "dns-remote"],
+  ["www.googleapis.com", "google", "raylink-auto", "dns-remote"],
+  ["play.googleapis.com", "google", "raylink-auto", "dns-remote"],
   ["www.youtube-nocookie.com", "youtube", "raylink-auto", "dns-remote"],
   ["youtubei.googleapis.com", "youtube", "raylink-auto", "dns-remote"],
   ["gemini.google.com", "ai", "raylink-ai", "dns-ai"],
   ["generativelanguage.googleapis.com", "ai", "raylink-ai", "dns-ai"],
+  ["daily-cloudcode-pa.googleapis.com", "ai", "raylink-ai", "dns-ai"],
+  ["cloudcode-pa.googleapis.com", "ai", "raylink-ai", "dns-ai"],
+  ["aicode.googleapis.com", "ai", "raylink-ai", "dns-ai"],
+  ["antigravity.google", "ai", "raylink-ai", "dns-ai"],
   ["chatgpt.com", "ai", "raylink-ai", "dns-ai"]
 ];
 const matches = (rule, host) => rule.domain?.includes(host)

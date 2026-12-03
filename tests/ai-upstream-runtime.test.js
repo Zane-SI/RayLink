@@ -46,8 +46,15 @@ test("AI client routing preserves original domain instead of resolving it before
 });
 
 test("residential matching excludes ordinary Google traffic", () => {
-  for (const domain of ["claude.ai", "API.Anthropic.com.", "chatgpt.com", "api.openai.com", "gemini.google.com", "aistudio.google.com", "copilot.microsoft.com"]) assert.ok(isAiUpstreamDomain(domain), domain);
-  for (const domain of ["google.com", "www.google.com", "WWW.GOOGLE.COM.", "news.google.com", "accounts.google.com", "mail.google.com", "gmail.com", "youtube.com", "www.youtube.com",
+  for (const domain of [
+    "claude.ai", "API.Anthropic.com.", "chatgpt.com", "api.openai.com",
+    "gemini.google.com", "aistudio.google.com", "alkalimakersuite-pa.clients6.google.com",
+    "daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com", "aicode.googleapis.com",
+    "businessaicode.googleapis.com", "agentaicode.googleapis.com",
+    "cloudaicompanion.googleapis.com", "jetski-webchannel.googleapis.com", "aiplatform.googleapis.com",
+    "ai.google.dev", "antigravity.google", "www.antigravity.google", "copilot.microsoft.com"
+  ]) assert.ok(isAiUpstreamDomain(domain), domain);
+  for (const domain of ["google.com", "www.google.com", "WWW.GOOGLE.COM.", "news.google.com", "accounts.google.com", "mail.google.com", "gmail.com", "www.googleapis.com", "storage.googleapis.com", "play.googleapis.com", "other.clients6.google.com", "google.dev", "developers.google.dev", "youtube.com", "www.youtube.com",
     "github.com", "login.microsoftonline.com", "challenges.cloudflare.com", "hagen.challenges.cloudflare.com", "cdn.workos.com", "forwarder.workos.com", "images.workoscdn.com", "claude.ai.evil.example", "https://claude.ai", "a..claude.ai", ".claude.ai", "127.0.0.1", ""]) {
     assert.equal(isAiUpstreamDomain(domain), false, domain);
     assert.equal(isResidentialUpstreamDomain(domain), false, domain);
